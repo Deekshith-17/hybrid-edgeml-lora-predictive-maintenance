@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fleet Guard ML — Dual-Motor Predictive Maintenance</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <h2>FLEET GUARD EDGE-ML</h2>
+      <p>Hybrid Edge-ML Predictive Maintenance & LoRa Telemetry</p>
+      <input id="login-user" type="text" placeholder="Username (e.g., deekshith)" />
+      <input id="login-pass" type="password" placeholder="Password" />
+      <button style="width:100%;" onclick="doLogin()">Sign In</button>
+      <p id="login-err" style="color:#f87171;margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">FLEET GUARD ML</div>
+        <div class="nav-item active" onclick="showTab('tab-dash', this)">Dashboard</div>
+        <div id="nav-admin" class="nav-item" onclick="showTab('tab-admin', this)">Admin Portal</div>
+      </div>
+      <button class="btn-danger" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h1>INDUSTRIAL FLEET TELEMETRY DASHBOARD</h1>
+        <div class="badges">
+          <span id="mode-badge" class="badge">Mode: STANDBY (No Hardware)</span>
+          <span id="lora-badge" class="badge">LoRa: STANDBY</span>
+          <span id="user-badge" class="badge">USER</span>
+        </div>
+      </div>
+
+      <section id="tab-dash">
+        <div class="grid-2">
+          <div id="card-m1" class="motor-card" onclick="openRemedy('MTR-01', LATEST_STATE?.motors['MTR-01']?.fault)">
+            <div class="card-head">
+              <div>
+                <h2 id="m1-title">MTR-01: --%</h2>
+                <small id="m1-sub">WAITING FOR HARDWARE CONNECTION</small>
+              </div>
+              <span id="m1-badge" class="status-pill">STANDBY</span>
+            </div>
+            <canvas id="wave-m1" width="420" height="120"></canvas>
+            <div class="metrics-row">
+              <div class="metric-box">
+                <h4>EDGE-ML DIAGNOSTICS</h4>
+                <div class="kv"><span>Vibration RMS</span><b id="m1-vib">--</b></div>
+                <div class="kv"><span>FFT Peak Freq</span><b id="m1-fft">--</b></div>
+                <div class="kv"><span>Shaft Speed</span><b id="m1-rpm">--</b></div>
+                <div class="kv"><span>Est. RUL</span><b id="m1-rul">--</b></div>
+              </div>
+              <div class="metric-box">
+                <h4>ELECTRICAL & THERMAL</h4>
+                <div class="kv"><span>Current / Volt</span><b id="m1-cur">--</b></div>
+                <div class="kv"><span>Casing Temp</span><b id="m1-temp">--</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="card-m2" class="motor-card" onclick="openRemedy('MTR-02', LATEST_STATE?.motors['MTR-02']?.fault)">
+            <div class="card-head">
+              <div>
+                <h2 id="m2-title">MTR-02: --%</h2>
+                <small id="m2-sub">WAITING FOR HARDWARE CONNECTION</small>
+              </div>
+              <span id="m2-badge" class="status-pill">STANDBY</span>
+            </div>
+            <canvas id="wave-m2" width="420" height="120"></canvas>
+            <div class="metrics-row">
+              <div class="metric-box">
+                <h4>EDGE-ML DIAGNOSTICS</h4>
+                <div class="kv"><span>Vibration RMS</span><b id="m2-vib">--</b></div>
+                <div class="kv"><span>FFT Peak Freq</span><b id="m2-fft">--</b></div>
+                <div class="kv"><span>Shaft Speed</span><b id="m2-rpm">--</b></div>
+                <div class="kv"><span>Est. RUL</span><b id="m2-rul">--</b></div>
+              </div>
+              <div class="metric-box">
+                <h4>ELECTRICAL & THERMAL</h4>
+                <div class="kv"><span>Current / Volt</span><b id="m2-cur">--</b></div>
+                <div class="kv"><span>Casing Temp</span><b id="m2-temp">--</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Recent Hardware & LoRa Incidents (Click any row for Root-Cause & Fix Guide)</h3>
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Asset</th><th>Detected Fault</th><th>Source</th><th>Telemetry Snapshot</th></tr>
+            </thead>
+            <tbody id="alerts-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-admin" style="display:none;">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Register Team Member (Role-Based Access)</h3>
+            <p style="font-size:12px;color:#9ca3af;margin:6px 0 12px;">Add teammates or judges with specific access permissions.</p>
+            <input id="reg-name" placeholder="Full Name" />
+            <input id="reg-user" placeholder="Username" />
+            <input id="reg-pass" type="password" placeholder="Password" />
+            <input id="reg-phone" placeholder="Mobile Number (+91...)" />
+            <select id="reg-role">
+              <option value="ENGINEER">ENGINEER (Live View + Diagnostics)</option>
+              <option value="VIEWER">VIEWER (Read-Only Judge/Guest)</option>
+              <option value="ADMIN">ADMIN (Full Control)</option>
+            </select>
+            <button onclick="registerMember()">Register Member</button>
+          </div>
+
+          <div class="panel">
+            <h3>Administrator Mobile SMS & Push Alert Settings</h3>
+            <p style="font-size:12px;color:#9ca3af;margin:6px 0 12px;">Receive instant mobile push (ntfy) and carrier SMS (Fast2SMS) on critical faults.</p>
+            <input id="cfg-phones" placeholder="Admin Mobile Numbers (+919876543210)" />
+            <input id="cfg-ntfy" placeholder="ntfy Push Topic (e.g., amity_motor_guard_deekshith)" />
+            <input id="cfg-sms" placeholder="Fast2SMS API Key (Optional for Indian SMS)" />
+            <div style="display:flex;gap:10px;">
+              <button onclick="saveConfig()">Save Alert Settings</button>
+              <button style="background:#3b82f6;color:#fff;" onclick="sendTestAlert()">Send Test Mobile Alert</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Registered Users & Access Roles</h3>
+          <table>
+            <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Mobile</th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
